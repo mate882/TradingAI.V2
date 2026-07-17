@@ -1,5 +1,9 @@
 import pandas as pd
 
+market = pd.read_csv(
+    "data/processed/cleaned_data.csv"
+)
+
 ema = pd.read_csv(
     "data/analysis/trend.csv"
 )
@@ -24,7 +28,19 @@ time = pd.read_csv(
     "data/analysis/time.csv"
 )
 
-dataset = ema.merge(
+lags = pd.read_csv(
+    "data/analysis/lags.csv"
+)
+
+dataset = market
+
+dataset = market.merge(
+    ema,
+    on="timestamp",
+    how="inner"
+)
+
+dataset = dataset.merge(
     momentum,
     on="timestamp",
     how="inner"
@@ -54,9 +70,18 @@ dataset = dataset.merge(
     how="inner"
 )
 
+dataset = dataset.merge(
+    lags,
+    on="timestamp",
+    how="inner"
+)
+
+
 dataset = dataset.dropna()
 
 dataset.to_csv(
     "data/processed/training_dataset.csv",
     index=False
 )
+
+
